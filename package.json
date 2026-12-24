@@ -1,0 +1,25 @@
+{
+  "name": "monopoly-banking",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Banker's Table - a banking system for Monopoly India (Java + Postgres + React)",
+  "workspaces": ["frontend"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "cd backend && ./mvnw -q spring-boot:run",
+    "dev:web": "npm run dev --workspace frontend",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "cd backend && ./mvnw -q -DskipTests package",
+    "build:web": "npm run build --workspace frontend",
+    "db:up": "bash scripts/db.sh up",
+    "db:down": "bash scripts/db.sh down",
+    "db:reset": "bash scripts/db.sh reset",
+    "setup": "npm install && bash scripts/db.sh up"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

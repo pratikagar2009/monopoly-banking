@@ -1,0 +1,44 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: bankers-table
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/monopoly_banking}
+    username: ${DB_USER:monopoly}
+    password: ${DB_PASSWORD:monopoly}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    # A database created before the board catalog moved out of SQL still has that
+    # migration in its history with no file to match. V3 drops the tables it made,
+    # so a missing historical file is expected rather than a corruption.
+    ignore-migration-patterns: "*:missing"
+
+app:
+  # The money new tables start from. Copy the file, change the values, point this at it.
+  money-resource: ${MONEY_FILE:classpath:money/standard.json}
+  # Comma separated origins allowed to call the API / websocket. Wildcards are allowed.
+  # The private-network patterns let phones on the same Wi-Fi open the app and still get
+  # live updates. Set CORS_ORIGINS explicitly (no wildcards) for anything public.
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://192.168.*.*:*,http://10.*.*.*:*,http://172.*.*.*:*}
+  jwt:
+    # Override in production. Must be at least 32 characters.
+    secret: ${JWT_SECRET:dev-only-secret-change-me-please-32-chars-min}
+    ttl-hours: ${JWT_TTL_HOURS:72}
+  google:
+    # Same value the frontend uses as VITE_GOOGLE_CLIENT_ID.
+    client-id: ${GOOGLE_CLIENT_ID:}
+  # Lets you sign in without Google while developing locally. Turn OFF in production.
+  dev-login-enabled: ${DEV_LOGIN_ENABLED:true}
+
+logging:
+  level:
+    com.bankerstable: INFO
