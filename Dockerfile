@@ -9,12 +9,13 @@ RUN npm run build:web
 
 FROM maven:3.9-eclipse-temurin-21 AS api
 WORKDIR /src
-COPY backend/pom.xml .
-RUN mvn -B -ntp dependency:go-offline
+COPY backend/pom.xml backend/.mvn/mirror-settings.xml ./
 COPY backend/src src
 COPY --from=web /src/frontend/dist src/main/resources/static
+# Maven Central rate-limits shared build servers, so fall back to a mirror if it refuses.
 RUN mvn -B -ntp -DskipTests package \
- && java -Djarmode=tools -jar target/*.jar extract --destination /app \
+ || mvn -B -ntp -DskipTests -s mirror-settings.xml package
+RUN java -Djarmode=tools -jar target/*.jar extract --destination /app \
  && mv /app/*.jar /app/app.jar
 
 FROM eclipse-temurin:21-jre-noble
