@@ -320,5 +320,39 @@ npm run db:reset     # wipe it and rebuild from migrations
 
 ---
 
+## 10. Deploy (Render + Neon, free)
+
+The Docker image holds the API and the web app, served from one address. `render.yaml` describes the
+service, and Render deploys `main` each time CI passes.
+
+1. **Database.** On <https://neon.com> create a project with **Postgres 16** in **Singapore**. Open
+   *Connect*, turn **connection pooling off**, and note the host, database, user and password.
+2. **Google sign-in.** On <https://console.cloud.google.com/apis/credentials> create an OAuth client ID
+   of type *Web application* and copy it. Local name-only sign-in is off in production, so this is the
+   only way in.
+3. **App.** On <https://dashboard.render.com> choose **New → Blueprint**, pick this repository and fill in:
+
+   | Variable | Value |
+   |---|---|
+   | `DB_URL` | `jdbc:postgresql://<host>/<database>?sslmode=require` |
+   | `DB_USER` | the Neon user |
+   | `DB_PASSWORD` | the Neon password |
+   | `GOOGLE_CLIENT_ID` | the client ID from step 2 |
+
+   `JWT_SECRET` is generated for you.
+4. **Connect the two.** Add the address Render gives you (`https://….onrender.com`, no trailing slash) to
+   the client ID's *Authorised JavaScript origins*.
+
+The free plan sleeps after 15 quiet minutes and takes about a minute to wake, so open the app shortly
+before you play.
+
+To check the production image on your own machine (needs Docker):
+
+```bash
+bash scripts/smoke.sh
+```
+
+---
+
 Monopoly is a trademark of Hasbro. This is a personal, non-commercial banking companion for a
 physical board, not a copy of the game.
