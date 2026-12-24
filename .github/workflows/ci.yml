@@ -34,3 +34,11 @@ jobs:
       - run: npm ci
       - run: npm run typecheck --workspace frontend
       - run: npm run build:web
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the production image and check it against Postgres
+        run: bash scripts/smoke.sh

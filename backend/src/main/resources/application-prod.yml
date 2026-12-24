@@ -1,0 +1,25 @@
+# Active in the Docker image. Secrets have no defaults here, so a missing one stops startup
+# instead of quietly running with a development value.
+server:
+  port: ${PORT:8080}
+  # The host terminates HTTPS; trust its headers so same-origin checks see https URLs.
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      # Hold no idle connections, so a serverless database can go to sleep.
+      minimum-idle: 0
+      idle-timeout: 120000
+
+app:
+  # The web app is served from this same address; Render provides the variable.
+  cors-origins: ${CORS_ORIGINS:${RENDER_EXTERNAL_URL:http://localhost:8080}}
+  jwt:
+    secret: ${JWT_SECRET}
+  dev-login-enabled: ${DEV_LOGIN_ENABLED:false}
