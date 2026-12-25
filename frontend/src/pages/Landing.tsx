@@ -3,10 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { AppBar } from '../components/AppBar';
 import { GoogleButton } from '../components/GoogleButton';
 import { useAuth } from '../auth/AuthContext';
-import { MoneyNote } from '../components/MoneyNote';
-import { PayLogo } from '../components/PayLogo';
-import { useMoney } from '../money';
-import { money } from '../lib';
+import { Cash } from '../components/BankNote';
+import { Aurora, GlareHover, ShinyText, SpotlightCard } from '../reactbits';
+import { tokensFor, useMoney } from '../money';
 
 export function Landing() {
   const { config, signInAsDev } = useAuth();
@@ -15,6 +14,7 @@ export function Landing() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const moneySet = useMoney();
+  const notes = tokensFor(moneySet.denominations, moneySet.passGo).filter((t) => !t.coin);
 
   async function devSignIn(e: React.FormEvent) {
     e.preventDefault();
@@ -32,107 +32,88 @@ export function Landing() {
   }
 
   return (
-    <>
+    <div className="landing">
+      <div className="landing-sky" aria-hidden="true">
+        <Aurora colorStops={['#5b46b8', '#1c86ad', '#d98a1f']} amplitude={0.9} blend={0.6} speed={0.5} mouseInteraction={false} />
+      </div>
       <AppBar />
-      <main id="main" className="wrap-page">
+      <main id="main">
         <section className="hero">
-          <div>
-            <span className="eyebrow">Banking for any Monopoly board</span>
-            <h1 style={{ margin: '10px 0 14px' }}>
-              Nobody wants to
-              <br />
-              be the banker.
-            </h1>
-            <p className="lede muted">
-              So let the phone do it. Balances, rent, fines and the bank vault — tracked to the note, settled in
-              one tap, and visible to everyone at the table at the same instant. Keep your own cards and houses on
-              the board where they belong.
-            </p>
+          <h1>
+            Nobody wants to
+            <br />
+            be the banker.
+          </h1>
+          <p className="lede">
+            So let the phone do it. Everyone holds their own rupees, rent takes a swipe, and the vault always adds up.
+          </p>
 
-            <div className="card" style={{ marginTop: 24, maxWidth: 420 }}>
-              <div className="card-hd">
-                <h2 style={{ fontSize: 20 }}>Take your seat</h2>
-                <span className="eyebrow">sign in</span>
-              </div>
-              <div className="card-bd col" style={{ gap: 14 }}>
-                {config?.googleEnabled ? (
-                  <GoogleButton onDone={() => navigate('/lobby')} />
-                ) : (
-                  <div className="banner info">
-                    Google sign-in isn’t configured on this server yet. Use a local name below — see the README to
-                    switch Google on.
-                  </div>
-                )}
-
-                {config?.devLoginEnabled && (
-                  <form className="col" style={{ gap: 8 }} onSubmit={devSignIn}>
-                    <label className="field">
-                      Or play locally with just a name
-                      <input
-                        className="input"
-                        placeholder="e.g. Ananya"
-                        value={devName}
-                        onChange={(e) => setDevName(e.target.value)}
-                        maxLength={40}
-                        autoComplete="given-name"
-                      />
-                    </label>
-                    <button className="btn wide" type="submit" disabled={busy || !devName.trim()}>
-                      {busy ? 'Signing in…' : 'Continue'}
-                    </button>
-                  </form>
-                )}
-                {error && (
-                  <div className="banner error" role="alert">
-                    {error}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="col" style={{ gap: 14 }}>
-            <div className="row" style={{ gap: 10 }}>
-              <PayLogo size={24} withWordmark label={moneySet.name.toUpperCase()} />
-              <span className="eyebrow">{money(moneySet.bankFloat)} in the box</span>
-            </div>
-            {moneySet.denominations.length > 0 && (
-              <div className="note-strip">
-                {moneySet.denominations.map((note) => (
-                  <MoneyNote key={note.value} note={note} width={112} name={moneySet.name.toUpperCase()} />
-                ))}
+          <div className="signin">
+            {config?.googleEnabled && <GoogleButton onDone={() => navigate('/lobby')} />}
+            {config?.devLoginEnabled && (
+              <form className="signin-form" onSubmit={devSignIn}>
+                <label className="sr-only" htmlFor="dev-name">
+                  Your name
+                </label>
+                <input
+                  id="dev-name"
+                  className="input"
+                  placeholder="Your name"
+                  value={devName}
+                  onChange={(e) => setDevName(e.target.value)}
+                  maxLength={40}
+                  autoComplete="given-name"
+                />
+                <button className="btn" type="submit" disabled={busy || !devName.trim()}>
+                  {busy ? 'Signing in…' : 'Take a seat'}
+                </button>
+              </form>
+            )}
+            {config && !config.googleEnabled && (
+              <p className="muted small">
+                {config.devLoginEnabled
+                  ? 'Google sign-in is off on this server, so a name is enough.'
+                  : 'Google sign-in isn’t set up on this server yet. The README explains how to switch it on.'}
+              </p>
+            )}
+            {error && (
+              <div className="banner error" role="alert">
+                {error}
               </div>
             )}
-            <p className="muted" style={{ fontSize: 13 }}>
-              Starting cash, the GO payout and what the money is called are all set per table — so the same app
-              banks for a classic board, a Here &amp; Now board in millions, or a Junior board in ones.
-            </p>
           </div>
         </section>
 
-        <section className="feature-grid" style={{ marginBottom: 48 }}>
-          <div>
-            <h2 style={{ fontSize: 17, marginBottom: 6 }}>The vault is honest</h2>
-            <p className="muted" style={{ fontSize: 14 }}>
-              Every note comes from somewhere. The bank’s balance only moves when a real transaction does, and the
-              table always adds up.
-            </p>
-          </div>
-          <div>
-            <h2 style={{ fontSize: 17, marginBottom: 6 }}>Works on every board</h2>
-            <p className="muted" style={{ fontSize: 14 }}>
-              No property cards to photograph or maintain. You say what a payment was for in your own words — “rent
-              on Mumbai” — and it lands in both ledgers.
-            </p>
-          </div>
-          <div>
-            <h2 style={{ fontSize: 17, marginBottom: 6 }}>Rent in two taps</h2>
-            <p className="muted" style={{ fontSize: 14 }}>
-              Scan their code, type the amount, done. The banker can undo anything, and every rupee has a timestamp.
-            </p>
-          </div>
+        {notes.length > 0 && (
+          <ul className="fan" aria-label="The notes this bank deals in">
+            {notes.map((note, i) => (
+              <li key={note.value} style={{ '--k': i - (notes.length - 1) / 2 } as React.CSSProperties}>
+                <GlareHover width="100%" height="auto" background="transparent" borderColor="transparent" borderRadius="8px" glareOpacity={0.45}>
+                  <Cash token={note} symbol={moneySet.symbol} />
+                </GlareHover>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <section className="features">
+          <SpotlightCard className="card" spotlightColor="#f6bc45">
+            <h2>Pay like it’s cash</h2>
+            <p className="muted">Swipe notes up until it adds up, or type the amount. Scan a player’s code to choose who gets it.</p>
+          </SpotlightCard>
+          <SpotlightCard className="card" spotlightColor="#7fd0e8">
+            <h2>Works on every board</h2>
+            <p className="muted">Set the starting cash and GO money per table. Cards and houses stay on the board where they belong.</p>
+          </SpotlightCard>
+          <SpotlightCard className="card" spotlightColor="#c6b8e6">
+            <h2>The vault is honest</h2>
+            <p className="muted">Every rupee comes from somewhere and has a timestamp. The banker can undo any payment.</p>
+          </SpotlightCard>
         </section>
+        <p className="landing-foot">
+          <ShinyText text="Play money. Not legal tender, not e₹, and not connected to the RBI." color="#a3a3a3" shineColor="#fafafa" speed={5} />
+        </p>
       </main>
-    </>
+    </div>
   );
 }

@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AppBar } from '../components/AppBar';
+import { AppBar, TableStatus } from '../components/AppBar';
+import { Amount, CashPiles } from '../components/Cash';
+import { Icon } from '../components/Icons';
+import { SpotlightCard } from '../reactbits';
+import { tokensFor, useMoney } from '../money';
 import { Modal } from '../components/Modal';
 import { useToast } from '../components/Toaster';
 import { api } from '../api/client';
@@ -32,6 +36,11 @@ export function BankerDashboard({ game, onSwitchView }: Props) {
     [state.players, state.game.bankBalance, state.game.freeParkingPot],
   );
   const latest = state.transactions[0];
+  const moneySet = useMoney();
+  const tokens = useMemo(
+    () => tokensFor(moneySet.denominations, state.game.passGoAmount),
+    [moneySet.denominations, state.game.passGoAmount],
+  );
 
   async function run<T>(action: Promise<T>, success?: string) {
     setBusy(true);
@@ -51,150 +60,167 @@ export function BankerDashboard({ game, onSwitchView }: Props) {
     <>
       <AppBar
         right={
-          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            <span className="chip" title="Room code — players type this to join">
-              <span className="sr-only">Room code </span>
-              {code}
-            </span>
-            <span className={`chip ${game.live ? 'live' : 'offline'}`}>
-              <span aria-hidden="true">{game.live ? '●' : '○'}</span>
-              {game.live ? 'live' : 'offline'}
-            </span>
-            <button className="btn ghost sm" type="button" onClick={onSwitchView}>
+          <>
+            <TableStatus code={code} live={game.live} />
+            <button className="btn quiet sm" type="button" onClick={onSwitchView}>
               My wallet
             </button>
-          </div>
+          </>
         }
       />
 
-      <main id="main" className="dash-main">
+      <main id="main" className="dash">
         <h1 className="sr-only">Banker’s table, room {code}</h1>
-        <div className="dash-top">
-          <div className="vault">
-            <span className="eyebrow">Bank vault</span>
-            <span className="amt">{money(state.game.bankBalance)}</span>
-            {state.game.freeParkingRule && (
-              <button
-                className="chip"
-                type="button"
-                disabled={busy || ended || state.game.freeParkingPot <= 0}
-                onClick={() => setPayoutOpen(true)}
-              >
-                Free Parking {money(state.game.freeParkingPot)}
+        <SpotlightCard className="card vault" spotlightColor="#f6bc45" spotlightSize={420}>
+          <div className="vault-main">
+            <p className="muted">Bank vault</p>
+            <div className="vault-amt">
+              <Amount value={state.game.bankBalance} />
+            </div>
+            <p className="muted small">
+              {ended ? 'Game over. ' : ''}
+              {money(tableTotal)} in play across the table
+            </p>
+            <div className="row wrap">
+              {state.game.freeParkingRule && (
+                <button
+                  className="btn quiet sm"
+                  type="button"
+                  disabled={busy || ended || state.game.freeParkingPot <= 0}
+                  onClick={() => setPayoutOpen(true)}
+                >
+                  Free Parking pot: {money(state.game.freeParkingPot)}
+                </button>
+              )}
+              <button className="btn quiet sm" type="button" disabled={busy || ended} onClick={() => setConfirmEnd(true)}>
+                End game
               </button>
-            )}
+            </div>
           </div>
-          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-            {ended && <span className="chip">game over</span>}
-            <span className="chip" title="Every note in play, wherever it is sitting">
-              table total {money(tableTotal)}
-            </span>
-            <button className="btn ghost sm" type="button" disabled={busy || ended} onClick={() => setConfirmEnd(true)}>
-              End game
-            </button>
-          </div>
-        </div>
+          {tokens.length > 0 && <CashPiles amount={state.game.bankBalance} tokens={tokens} empty="The vault is empty." />}
+        </SpotlightCard>
 
         {/* What just happened, announced once for screen readers. */}
         <p className="sr-only" role="status" aria-live="polite">
           {latest ? `${describeTxn(latest, null).text}, ${money(latest.amount)}` : 'Nothing has moved yet.'}
         </p>
 
-        <h2 className="sr-only">Players at this table</h2>
-        <div className="player-cols">
-          {state.players.map((player) => {
-            const isMe = player.userId === user?.id;
-            return (
-              <section
-                key={player.id}
-                className={`pcol ${isMe ? 'me' : ''} ${player.bankrupt ? 'bankrupt' : ''}`}
-                aria-label={`${player.name}, ${money(player.balance)}`}
-              >
-                <div className="pcol-hd">
-                  <div className="row">
-                    <span className="tok" aria-hidden="true">
-                      {player.tokenEmoji}
-                    </span>
-                    <span
-                      className="grow"
-                      style={{ fontWeight: 600, fontSize: 15, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                    >
-                      {player.name}
-                      {isMe && <span className="eyebrow"> · you</span>}
-                    </span>
-                    {player.banker && <span className="eyebrow">banker</span>}
-                  </div>
-
-                  <div className="bal">{money(player.balance)}</div>
-                  {player.bankrupt && <span className="eyebrow">bankrupt</span>}
-
-                  <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
-                    <button
-                      className="btn ghost sm"
-                      type="button"
-                      disabled={busy || ended}
-                      onClick={async () => {
-                        const next = await run(api.passGo(code, player.id), `${player.name} passed GO`);
-                        if (next) game.setState(next);
-                      }}
-                    >
-                      GO +{money(state.game.passGoAmount)}
-                    </button>
-                    <button
-                      className="btn ghost sm"
-                      type="button"
-                      disabled={busy || ended}
-                      onClick={() => setMoneyModal({ player, direction: 'PAY' })}
-                    >
-                      Pay
-                    </button>
-                    <button
-                      className="btn ghost sm"
-                      type="button"
-                      disabled={busy || ended}
-                      onClick={() => setMoneyModal({ player, direction: 'CHARGE' })}
-                    >
-                      Charge
-                    </button>
-                  </div>
-                </div>
-              </section>
-            );
-          })}
-        </div>
-
-        <h2 className="sr-only">Ledger</h2>
-        <ul className="feed">
-          {state.transactions.length === 0 && <li className="feed-row muted">Nothing has moved yet.</li>}
-          {state.transactions.map((txn) => {
-            const { text } = describeTxn(txn, null);
-            return (
-              <li key={txn.id} className={`feed-row ${txn.reversed ? 'reversed' : ''}`}>
-                <span className="t">
-                  <span className="sr-only">{fullTime(txn.createdAt)}</span>
-                  <span aria-hidden="true">{timeOfDay(txn.createdAt)}</span>
-                </span>
-                <span className="grow">{text}</span>
-                <span className="money">{money(txn.amount)}</span>
-                {!txn.reversed && txn.reason !== 'REVERSAL' && (
-                  <button
-                    className="btn ghost sm"
-                    type="button"
-                    disabled={busy || ended}
-                    aria-label={`Undo: ${text}, ${money(txn.amount)}`}
-                    onClick={async () => {
-                      const next = await run(api.undo(code, txn.id), 'Undone.');
-                      if (next) game.setState(next);
-                    }}
+        <div className="dash-cols">
+          <section aria-labelledby="players-h">
+            <h2 id="players-h" className="section-title">
+              Players
+            </h2>
+            <div className="player-cols">
+              {state.players.map((player) => {
+                const isMe = player.userId === user?.id;
+                return (
+                  <SpotlightCard
+                    key={player.id}
+                    className={`card pcol ${player.bankrupt ? 'bankrupt' : ''}`}
+                    spotlightColor="#c6b8e6"
+                    role="group"
+                    aria-label={`${player.name}, ${money(player.balance)}`}
                   >
-                    Undo
-                  </button>
-                )}
-                {txn.reversed && <span className="eyebrow">undone</span>}
-              </li>
-            );
-          })}
-        </ul>
+                    <div className="row">
+                      <span className="tok" aria-hidden="true">
+                        {player.tokenEmoji}
+                      </span>
+                      <span className="grow ellipsis">
+                        <b>{player.name}</b>
+                        <span className="muted">
+                          {isMe ? ' (you)' : ''}
+                          {player.bankrupt ? ' · bankrupt' : ''}
+                        </span>
+                      </span>
+                    </div>
+                    <div className="bal">
+                      <Amount value={player.balance} />
+                    </div>
+                    <div className="pcol-actions">
+                      <button
+                        className="btn sm"
+                        type="button"
+                        disabled={busy || ended}
+                        aria-label={`${player.name} passed GO, pay ${money(state.game.passGoAmount)}`}
+                        onClick={async () => {
+                          const next = await run(api.passGo(code, player.id), `${player.name} passed GO`);
+                          if (next) game.setState(next);
+                        }}
+                      >
+                        GO +{money(state.game.passGoAmount)}
+                      </button>
+                      <button
+                        className="btn quiet sm"
+                        type="button"
+                        disabled={busy || ended}
+                        aria-label={`Pay ${player.name}`}
+                        onClick={() => setMoneyModal({ player, direction: 'PAY' })}
+                      >
+                        Pay
+                      </button>
+                      <button
+                        className="btn quiet sm"
+                        type="button"
+                        disabled={busy || ended}
+                        aria-label={`Charge ${player.name}`}
+                        onClick={() => setMoneyModal({ player, direction: 'CHARGE' })}
+                      >
+                        Charge
+                      </button>
+                    </div>
+                  </SpotlightCard>
+                );
+              })}
+            </div>
+            {state.players.length === 1 && !ended && (
+              <p className="muted invite">
+                Nobody else is here yet. Players sign in and join with <b className="mono">{code}</b>.
+              </p>
+            )}
+          </section>
+
+          <section aria-labelledby="ledger-h">
+            <h2 id="ledger-h" className="section-title">
+              Ledger
+            </h2>
+            <div className="card ledger">
+              {state.transactions.length === 0 && <p className="muted small">Nothing has moved yet.</p>}
+              <ul className="rows">
+                {state.transactions.map((txn) => {
+                  const { text } = describeTxn(txn, null);
+                  return (
+                    <li key={txn.id} className={txn.reversed ? 'reversed' : undefined}>
+                      <span className="grow">
+                        {text}
+                        <span className="sub">
+                          <span className="sr-only">{fullTime(txn.createdAt)}</span>
+                          <span aria-hidden="true">{timeOfDay(txn.createdAt)}</span>
+                          {txn.reversed ? ' · undone' : ''}
+                        </span>
+                      </span>
+                      <span className="money">{money(txn.amount)}</span>
+                      {!txn.reversed && txn.reason !== 'REVERSAL' && (
+                        <button
+                          className="btn quiet icon"
+                          type="button"
+                          disabled={busy || ended}
+                          title="Undo"
+                          aria-label={`Undo: ${text}, ${money(txn.amount)}`}
+                          onClick={async () => {
+                            const next = await run(api.undo(code, txn.id), 'Undone.');
+                            if (next) game.setState(next);
+                          }}
+                        >
+                          <Icon name="undo" size={18} />
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </section>
+        </div>
       </main>
 
       {moneyModal && (
@@ -227,7 +253,7 @@ export function BankerDashboard({ game, onSwitchView }: Props) {
       {payoutOpen && (
         <Modal title="Pay out the Free Parking pot" onClose={() => setPayoutOpen(false)}>
           <div className="col">
-            <p className="muted" style={{ fontSize: 14 }}>
+            <p className="muted">
               {money(state.game.freeParkingPot)} is waiting. Who landed on it?
             </p>
             {state.players.map((player) => (
@@ -247,9 +273,7 @@ export function BankerDashboard({ game, onSwitchView }: Props) {
                 <span className="tok" aria-hidden="true">
                   {player.tokenEmoji}
                 </span>
-                <span className="grow" style={{ fontWeight: 600 }}>
-                  {player.name}
-                </span>
+                <b className="grow">{player.name}</b>
                 <span className="money">{money(player.balance)}</span>
               </button>
             ))}
@@ -260,7 +284,7 @@ export function BankerDashboard({ game, onSwitchView }: Props) {
       {confirmEnd && (
         <Modal title="End this game?" onClose={() => setConfirmEnd(false)}>
           <div className="col">
-            <p className="muted" style={{ fontSize: 14 }}>
+            <p className="muted">
               Balances stay readable for everyone, but no more money can move. This cannot be undone.
             </p>
             <div className="split">
@@ -278,7 +302,7 @@ export function BankerDashboard({ game, onSwitchView }: Props) {
               >
                 End the game
               </button>
-              <button className="btn ghost" type="button" onClick={() => setConfirmEnd(false)}>
+              <button className="btn quiet" type="button" onClick={() => setConfirmEnd(false)}>
                 Keep playing
               </button>
             </div>
@@ -313,7 +337,7 @@ function BankMoney({
   const valid = Number.isFinite(value) && value > 0;
 
   return (
-    <Modal title={`Bank ⇄ ${player.name}`} onClose={onClose}>
+    <Modal title={direction === 'PAY' ? `Pay ${player.name}` : `Charge ${player.name}`} onClose={onClose}>
       <form
         className="col"
         onSubmit={(e) => {
@@ -321,29 +345,14 @@ function BankMoney({
           if (valid) onSubmit(direction, value, note);
         }}
       >
-        <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
-          <legend className="eyebrow" style={{ marginBottom: 6 }}>
-            Which way?
-          </legend>
-          <div className="split">
-            <button
-              className={`btn ${direction === 'PAY' ? '' : 'ghost'}`}
-              type="button"
-              aria-pressed={direction === 'PAY'}
-              onClick={() => setDirection('PAY')}
-            >
-              Bank pays
-            </button>
-            <button
-              className={`btn ${direction === 'CHARGE' ? '' : 'ghost'}`}
-              type="button"
-              aria-pressed={direction === 'CHARGE'}
-              onClick={() => setDirection('CHARGE')}
-            >
-              Player pays
-            </button>
-          </div>
-        </fieldset>
+        <div className="segmented wide" role="group" aria-label="Which way the money goes">
+          <button type="button" aria-pressed={direction === 'PAY'} onClick={() => setDirection('PAY')}>
+            Bank pays
+          </button>
+          <button type="button" aria-pressed={direction === 'CHARGE'} onClick={() => setDirection('CHARGE')}>
+            {player.name} pays
+          </button>
+        </div>
 
         <label className="field">
           Amount
@@ -358,7 +367,7 @@ function BankMoney({
           />
         </label>
 
-        <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>
+        <div className="row wrap">
           {quickAmounts(passGo).map((quick) => (
             <button key={quick} className="chip" type="button" onClick={() => setAmount(String(quick))}>
               {money(quick)}
@@ -367,10 +376,10 @@ function BankMoney({
         </div>
 
         <label className="field">
-          What for?
+          What for? (optional)
           <input
             className="input"
-            placeholder="Income tax, Chance card, rent on Mumbai…"
+            placeholder="Income tax"
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={80}

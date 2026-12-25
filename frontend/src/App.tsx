@@ -24,16 +24,16 @@ function NotFound() {
       <AppBar />
       <main className="stop" id="main">
         <span className="eyebrow">404</span>
-        <h1 style={{ fontSize: 40 }}>No such page.</h1>
+        <h1>No such page.</h1>
         <p className="muted">
           Nothing lives at <code className="mono">{pathname}</code>. If you were opening a table, the room code
           goes in on the join screen rather than in the address bar.
         </p>
         <div className="split">
-          <Link className="btn" to="/lobby" style={{ textDecoration: 'none' }}>
+          <Link className="btn" to="/lobby">
             Your tables
           </Link>
-          <Link className="btn ghost" to="/" style={{ textDecoration: 'none' }}>
+          <Link className="btn quiet" to="/">
             Start again
           </Link>
         </div>
@@ -62,7 +62,7 @@ export function App() {
     return (
       <main className="stop" role="alert">
         <span className="eyebrow">Can’t reach the bank</span>
-        <h1 style={{ fontSize: 40 }}>The server isn’t answering.</h1>
+        <h1>The server isn’t answering.</h1>
         <p className="muted">{error}</p>
         <p className="muted" style={{ fontSize: 14 }}>
           If you are running this locally, check the API is up on port 8080 — <code className="mono">npm run dev</code>{' '}

@@ -2,7 +2,7 @@
   "name": "monopoly-banking",
   "private": true,
   "version": "1.0.0",
-  "description": "Banker's Table - a banking system for Monopoly India (Java + Postgres + React)",
+  "description": "Banker's Table - a banking system for any Monopoly board (Java + Postgres + React)",
   "workspaces": ["frontend"],
   "scripts": {
     "dev": "concurrently -n api,web -c green,cyan \"npm:dev:api\" \"npm:dev:web\"",
