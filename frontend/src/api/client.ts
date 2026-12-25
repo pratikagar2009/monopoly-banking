@@ -119,9 +119,6 @@ export const api = {
   passGo: (code: string, playerId: string) =>
     request<GameState>(`/games/${code}/players/${playerId}/pass-go`, { method: 'POST' }),
 
-  setBankrupt: (code: string, playerId: string, value: boolean) =>
-    request<GameState>(`/games/${code}/players/${playerId}/bankrupt?value=${value}`, { method: 'POST' }),
-
   collectFreeParking: (code: string, playerId: string) =>
     request<GameState>(`/games/${code}/free-parking/${playerId}`, { method: 'POST' }),
 

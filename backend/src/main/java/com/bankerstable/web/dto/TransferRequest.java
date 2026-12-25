@@ -1,5 +1,6 @@
 package com.bankerstable.web.dto;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Positive;
 
 /**
@@ -9,6 +10,6 @@ import jakarta.validation.constraints.Positive;
 public record TransferRequest(
         String from,
         String to,
-        @Positive(message = "must be more than zero") long amount,
+        @Positive(message = "Enter an amount above zero.") @Max(value = Amounts.MAX, message = Amounts.TOO_BIG) long amount,
         String reason,
         String note) {}

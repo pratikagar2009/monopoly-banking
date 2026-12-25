@@ -30,15 +30,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     (async () => {
       let cfg: AuthConfig | null = null;
+      let me: User | null = null;
       let failure: string | null = null;
       try {
         cfg = await api.authConfig();
+        if (tokenStore.get()) me = await api.me();
       } catch (e) {
-        failure = e instanceof ApiError ? e.message : 'Could not reach the server.';
+        // A refused token only means "not signed in". Anything else (server asleep, too many
+        // requests) must not look like being signed out, so it gets a retry instead.
+        const signedOut = e instanceof ApiError && (e.status === 401 || e.status === 404);
+        if (signedOut) tokenStore.clear();
+        else failure = e instanceof ApiError ? e.message : 'Could not reach the server.';
       }
-
-      // A failed /me only means "not signed in", so it never blocks the app.
-      const me = tokenStore.get() ? await api.me().catch(() => null) : null;
 
       if (cancelled) return;
       setConfig(cfg);

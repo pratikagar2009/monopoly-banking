@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/games")
@@ -25,7 +26,7 @@ public class GameController {
     }
 
     @PostMapping
-    public GameStateDto create(@Auth AuthPrincipal principal, @RequestBody(required = false) CreateGameRequest request) {
+    public GameStateDto create(@Auth AuthPrincipal principal, @Valid @RequestBody(required = false) CreateGameRequest request) {
         return gameService.createGame(principal,
                 request == null ? new CreateGameRequest(null, null, null, null, null, null, null) : request);
     }
@@ -47,26 +48,26 @@ public class GameController {
     }
 
     @PostMapping("/{code}/players/{playerId}/pass-go")
-    public GameStateDto passGo(@Auth AuthPrincipal principal, @PathVariable String code, @PathVariable String playerId) {
-        return gameService.passGo(principal, code, GameService.uuid(playerId, "player id"));
+    public GameStateDto passGo(@Auth AuthPrincipal principal, @PathVariable String code, @PathVariable UUID playerId) {
+        return gameService.passGo(principal, code, playerId);
     }
 
     @PostMapping("/{code}/players/{playerId}/bankrupt")
     public GameStateDto bankrupt(@Auth AuthPrincipal principal, @PathVariable String code,
-                                 @PathVariable String playerId,
+                                 @PathVariable UUID playerId,
                                  @RequestParam(defaultValue = "true") boolean value) {
-        return gameService.setBankrupt(principal, code, GameService.uuid(playerId, "player id"), value);
+        return gameService.setBankrupt(principal, code, playerId, value);
     }
 
     @PostMapping("/{code}/free-parking/{playerId}")
     public GameStateDto freeParking(@Auth AuthPrincipal principal, @PathVariable String code,
-                                    @PathVariable String playerId) {
-        return gameService.collectFreeParking(principal, code, GameService.uuid(playerId, "player id"));
+                                    @PathVariable UUID playerId) {
+        return gameService.collectFreeParking(principal, code, playerId);
     }
 
     @PostMapping("/{code}/transactions/{txnId}/undo")
-    public GameStateDto undo(@Auth AuthPrincipal principal, @PathVariable String code, @PathVariable String txnId) {
-        return gameService.undo(principal, code, GameService.uuid(txnId, "transaction id"));
+    public GameStateDto undo(@Auth AuthPrincipal principal, @PathVariable String code, @PathVariable UUID txnId) {
+        return gameService.undo(principal, code, txnId);
     }
 
     @PostMapping("/{code}/end")

@@ -11,6 +11,8 @@ public class AppProperties {
     /** The money new tables are dealt from. Point this at another file to change currency. */
     private String moneyResource = "classpath:money/standard.json";
     private boolean devLoginEnabled = true;
+    /** A header the proxy in front always overwrites with the caller's address. Blank when there is no proxy. */
+    private String clientIpHeader = "";
     private Jwt jwt = new Jwt();
     private Google google = new Google();
 
@@ -41,6 +43,8 @@ public class AppProperties {
     public void setCorsOrigins(String corsOrigins) { this.corsOrigins = corsOrigins; }
     public boolean isDevLoginEnabled() { return devLoginEnabled; }
     public void setDevLoginEnabled(boolean devLoginEnabled) { this.devLoginEnabled = devLoginEnabled; }
+    public String getClientIpHeader() { return clientIpHeader; }
+    public void setClientIpHeader(String clientIpHeader) { this.clientIpHeader = clientIpHeader; }
     public Jwt getJwt() { return jwt; }
     public void setJwt(Jwt jwt) { this.jwt = jwt; }
     public Google getGoogle() { return google; }

@@ -24,12 +24,9 @@ public class AuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        String header = request.getHeader("Authorization");
-        if (header != null && header.regionMatches(true, 0, "Bearer ", 0, 7)) {
-            AuthPrincipal principal = jwtService.parse(header.substring(7).trim());
-            if (principal != null) {
-                request.setAttribute(AuthPrincipal.REQUEST_ATTRIBUTE, principal);
-            }
+        AuthPrincipal principal = jwtService.fromHeader(request.getHeader("Authorization"));
+        if (principal != null) {
+            request.setAttribute(AuthPrincipal.REQUEST_ATTRIBUTE, principal);
         }
         chain.doFilter(request, response);
     }

@@ -2,10 +2,11 @@ import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { useAuth } from './auth/AuthContext';
 import { Landing } from './pages/Landing';
-import { Lobby } from './pages/Lobby';
+import { Lobby } from './pages/lobby/Lobby';
 import { GamePage } from './pages/GamePage';
 import { AppBar } from './components/AppBar';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LoadingPage, StopPage } from './components/StopPage';
 import type { ReactNode } from 'react';
 
 function GoogleGate({ children }: { children: ReactNode }) {
@@ -22,9 +23,7 @@ function NotFound() {
   return (
     <>
       <AppBar />
-      <main className="stop" id="main">
-        <span className="eyebrow">404</span>
-        <h1>No such page.</h1>
+      <StopPage eyebrow="404" title="No such page.">
         <p className="muted">
           Nothing lives at <code className="mono">{pathname}</code>. If you were opening a table, the room code
           goes in on the join screen rather than in the address bar.
@@ -37,7 +36,7 @@ function NotFound() {
             Start again
           </Link>
         </div>
-      </main>
+      </StopPage>
     </>
   );
 }
@@ -45,33 +44,22 @@ function NotFound() {
 export function App() {
   const { user, loading, error, retry } = useAuth();
 
-  if (loading) {
-    return (
-      <main className="stop" style={{ alignItems: 'center' }}>
-        <div className="spinner" />
-        <p className="muted">Opening the bank…</p>
-        <span className="sr-only" role="status">
-          Loading
-        </span>
-      </main>
-    );
-  }
+  if (loading) return <LoadingPage text="Opening the bank…" />;
 
   // The server never answered. Say so and offer a retry, instead of spinning for ever.
   if (error) {
     return (
-      <main className="stop" role="alert">
-        <span className="eyebrow">Can’t reach the bank</span>
-        <h1>The server isn’t answering.</h1>
+      <StopPage eyebrow="Can’t reach the bank" title="The bank isn’t answering." alert>
         <p className="muted">{error}</p>
-        <p className="muted" style={{ fontSize: 14 }}>
-          If you are running this locally, check the API is up on port 8080 — <code className="mono">npm run dev</code>{' '}
-          starts it alongside this page.
-        </p>
+        {import.meta.env.DEV && (
+          <p className="muted small">
+            Running this locally? <code className="mono">npm run dev</code> starts the server alongside this page.
+          </p>
+        )}
         <button className="btn" type="button" onClick={retry}>
           Try again
         </button>
-      </main>
+      </StopPage>
     );
   }
 
