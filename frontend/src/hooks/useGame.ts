@@ -1,19 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Client, type IMessage } from '@stomp/stompjs';
-import { api } from '../api/client';
+import { api, tokenStore } from '../api/client';
 import { setCurrency } from '../lib';
 import type { GameState } from '../api/types';
 
+/** What each screen at a table needs. */
+export interface TableProps {
+  state: GameState;
+  /** False while the connection for live updates is down. */
+  live: boolean;
+  /** Show the state a request came back with, without waiting for the broadcast. */
+  onChange: (next: GameState) => void;
+}
+
 /**
- * Loads a game once over REST, then keeps it live: the server pushes the whole
+ * Loads a game over REST, then keeps it live: the server pushes the whole
  * state to /topic/game/{code} after every change anyone makes.
  */
-export function useGame(code: string | undefined) {
+export function useGame(code: string) {
   const [state, setState] = useState<GameState | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [live, setLive] = useState(false);
-  const clientRef = useRef<Client | null>(null);
+  const seated = state !== null;
 
   /** Keep every money label on this table in the table's own currency. */
   const accept = useCallback((next: GameState) => {
@@ -22,11 +31,6 @@ export function useGame(code: string | undefined) {
   }, []);
 
   const refresh = useCallback(async () => {
-    if (!code) {
-      setError('That link has no room code in it.');
-      setLoading(false);
-      return;
-    }
     try {
       accept(await api.gameState(code));
       setError(null);
@@ -38,20 +42,22 @@ export function useGame(code: string | undefined) {
   }, [code, accept]);
 
   useEffect(() => {
-    // No code means no table — say so rather than spinning for ever.
-    if (!code) {
-      setError('That link has no room code in it.');
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
+    setState(null);
     refresh();
+  }, [refresh]);
+
+  // The server only sends updates to people with a seat, so connect once the table has opened.
+  useEffect(() => {
+    if (!seated) return;
 
     const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const client = new Client({
+    const client: Client = new Client({
       brokerURL: `${scheme}://${window.location.host}/ws`,
       reconnectDelay: 2500,
+      beforeConnect: () => {
+        client.connectHeaders = { Authorization: `Bearer ${tokenStore.get() ?? ''}` };
+      },
       onConnect: () => {
         setLive(true);
         client.subscribe(`/topic/game/${code.toUpperCase()}`, (message: IMessage) => {
@@ -61,6 +67,8 @@ export function useGame(code: string | undefined) {
             /* ignore a malformed frame and wait for the next one */
           }
         });
+        // Catch up on anything that changed while we weren't listening.
+        api.gameState(code).then(accept, () => undefined);
       },
       onWebSocketClose: () => setLive(false),
       onStompError: () => setLive(false),
@@ -68,7 +76,6 @@ export function useGame(code: string | undefined) {
 
     try {
       client.activate();
-      clientRef.current = client;
     } catch {
       // Live updates are a bonus; the table still works over REST without them.
       setLive(false);
@@ -76,21 +83,8 @@ export function useGame(code: string | undefined) {
 
     return () => {
       client.deactivate().catch(() => undefined);
-      clientRef.current = null;
     };
-  }, [code, refresh, accept]);
+  }, [seated, code, accept]);
 
-  /** Wrap a mutation so its response updates the local view immediately. */
-  const apply = useCallback(
-    async (action: Promise<GameState>) => {
-      const next = await action;
-      accept(next);
-      return next;
-    },
-    [accept],
-  );
-
-  return { state, error, loading, live, refresh, apply, setState: accept };
+  return { state, error, loading, live, refresh, accept };
 }
-
-export type GameHook = ReturnType<typeof useGame>;

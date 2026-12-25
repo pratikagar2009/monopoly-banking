@@ -21,7 +21,7 @@ export interface Game {
   id: string;
   code: string;
   name: string;
-  status: 'LOBBY' | 'ACTIVE' | 'ENDED';
+  status: 'ACTIVE' | 'ENDED';
   bankBalance: number;
   startingBalance: number;
   passGoAmount: number;

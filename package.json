@@ -11,6 +11,8 @@
     "build": "npm run build:api && npm run build:web",
     "build:api": "cd backend && ./mvnw -q -DskipTests package",
     "build:web": "npm run build --workspace frontend",
+    "test": "cd backend && ./mvnw -q test",
+    "check:abuse": "python3 scripts/abuse_check.py",
     "db:up": "bash scripts/db.sh up",
     "db:down": "bash scripts/db.sh down",
     "db:reset": "bash scripts/db.sh reset",

@@ -1,6 +1,7 @@
 package com.bankerstable.service;
 
 import java.util.List;
+import java.util.Set;
 
 /** The playing pieces, in the order they get handed out. */
 public final class Tokens {
@@ -22,11 +23,11 @@ public final class Tokens {
 
     private Tokens() {}
 
-    public static String forIndex(int index) {
-        return ALL.get(Math.floorMod(index, ALL.size()));
-    }
-
-    public static boolean isKnown(String token) {
-        return token != null && ALL.contains(token);
+    /** The piece asked for if it is free, otherwise the next one in the box. */
+    static String pick(String wanted, Set<String> taken) {
+        if (wanted != null && ALL.contains(wanted) && !taken.contains(wanted)) {
+            return wanted;
+        }
+        return ALL.stream().filter(token -> !taken.contains(token)).findFirst().orElse(ALL.get(0));
     }
 }

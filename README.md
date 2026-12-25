@@ -4,10 +4,8 @@ A banking system for **any** physical Monopoly board. One person opens the **ban
 on a laptop; everyone else opens their **wallet** on a phone. The bank vault and every note that
 moves between players live in Postgres and sync to every screen the moment they change.
 
-**It banks. It does not track property.** Title deeds differ on every edition of the board, and
-photographing them into an app is more work than it saves — so the cards, houses and hotels stay
-on the table where they belong. What a payment was *for* is a free-text note on the ledger row
-("rent on Mumbai"), which works on any board in any language.
+**It is only a bank.** It holds the money, moves it, and remembers where it went. What a payment was
+*for* is a free-text note ("rent on Mumbai"), which works on any board in any language.
 
 - Money, starting cash and the GO payout are set **per table**, so one server banks for a classic
   board, a Here & Now board in millions and a Junior board in ones.
@@ -17,8 +15,7 @@ on the table where they belong. What a payment was *for* is a free-text note on 
 monopoly-banking/
 ├── backend/     Java 21 · Spring Boot · Postgres · Flyway · STOMP websockets
 ├── frontend/    React 18 · TypeScript · Vite
-├── design/      the clickable design walkthrough
-├── scripts/     db.sh — starts Postgres however you have it
+├── scripts/     db.sh starts Postgres · abuse_check.py attacks a running server · smoke.sh tests the image
 └── docker-compose.yml
 ```
 
@@ -28,7 +25,7 @@ monopoly-banking/
 
 | Tool | Version | Check |
 |---|---|---|
-| Java | 17 or newer | `java -version` |
+| Java | 21 or newer | `java -version` |
 | Node | 18 or newer | `node -v` |
 | Postgres | 14 or newer | `psql --version` |
 
@@ -256,16 +253,35 @@ an offence in India, so please keep it that way.
 
 ## 7. How it works
 
-**Money moves in one place.** Every transfer runs through `GameService`, which locks the game row,
-checks the mover is allowed to move it, checks the payer can afford it, updates both balances and
-writes a ledger row — all in one database transaction. Then the new state is pushed to
-`/topic/game/{code}` over STOMP, so every device redraws together.
+**Money moves in one place.** `GameService` locks the game row and checks the person asking is
+allowed; `Ledger` checks the payer can afford it, updates both balances and writes the row. It is all
+one database transaction. Then the new state is pushed to `/topic/game/{code}` over STOMP, so every
+device redraws together.
 
 **The ledger is append-only.** Undo doesn't delete anything: it writes a reversing entry and marks
 the original as reversed, so the history always explains the balances.
 
 **Who can do what.** The banker can move any money, pay or charge anyone, pay out the Free Parking
-pot, undo anything and end the game. A player can only send money from their own wallet.
+pot, undo anything and end the game. A player can only send money from their own wallet; GO money is the banker's to hand out.
+
+**Scripts are kept out.** Everything below is checked by `scripts/abuse_check.py`.
+
+| What | At once | Then per minute |
+|---|---|---|
+| Payments and other changes | 30 | 60 |
+| Reading | 120 | 240 |
+| Signing in | 20 | 20 |
+| Starting a table | 10 | 1 every 2 minutes |
+| Room codes that don't exist | 10 | 10 |
+| Opening a live connection | 60 | 120 |
+
+- Over the limit is a `429` with `Retry-After`. Limits are per account once signed in, per address before.
+- They are held in memory, so they reset on restart and are per server. That suits the single instance
+  this deploys to; running several would need a shared store such as Redis.
+- Behind a proxy, `CLIENT_IP_HEADER` names the header it *overwrites* with the caller's address
+  (`CF-Connecting-IP` in production). `X-Forwarded-For` is not used for limits, because callers can fake it.
+- Live updates need a sign-in and a seat at that table, and clients can listen but never send.
+- Amounts, names and request sizes are capped, and server errors never reveal their details.
 
 **Nothing dead-ends.** Every failure state — a table that won't open, a server that isn't
 answering, an unknown URL, an unexpected crash — renders a page with a way out. Requests carry a
@@ -290,9 +306,8 @@ spinner that never stops.
 `app_user` · `game` · `player` · `txn` — created by Flyway from
 `backend/src/main/resources/db/migration`.
 
-`V3__banking_only.sql` removes the old title-deed tables from a database built by an earlier
-version. It keeps every balance and every ledger row: entries whose reason was deed-specific
-become plain transfers and keep their note, so no history is lost.
+`V4__banking_schema.sql` is the whole schema. It replaced the migrations before it, so it only creates
+what is missing: an existing database keeps all its data. Add new changes as `V5__…`, never by editing it.
 
 ---
 
@@ -303,6 +318,8 @@ npm run dev          # API + web together
 npm run dev:api      # just the Java service
 npm run dev:web      # just the React app
 npm run build        # jar + production bundle
+npm test             # the bank's rules and the rate limiter (no database needed)
+npm run check:abuse  # attack the server on :8080 the way a script would (needs dev sign-in on)
 npm run db:up        # start Postgres and create the database
 npm run db:reset     # wipe it and rebuild from migrations
 ```

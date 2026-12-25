@@ -1,4 +1,5 @@
-import type { Player, Txn } from './api/types';
+import type { CSSProperties } from 'react';
+import type { Txn } from './api/types';
 
 let currencySymbol = '₹';
 
@@ -26,6 +27,11 @@ export function money(amount: number, symbol: string = currencySymbol): string {
   const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
   const sign = safe < 0 ? '−' : '';
   return `${sign}${symbolPrefix(symbol)}${Math.abs(safe).toLocaleString(localeFor(symbol))}`;
+}
+
+/** Lets the stylesheet shrink a long amount to fit one line of a phone. */
+export function fitLength(amount: number): CSSProperties {
+  return { '--len': money(amount).length } as CSSProperties;
 }
 
 export function timeOfDay(iso: string): string {
@@ -79,8 +85,4 @@ export function reasonLabel(reason: string): string {
     REVERSAL: 'Undone',
   };
   return map[reason] ?? reason.toLowerCase().replace(/_/g, ' ');
-}
-
-export function playerById(players: Player[], id: string | null | undefined): Player | undefined {
-  return id ? players.find((p) => p.id === id) : undefined;
 }

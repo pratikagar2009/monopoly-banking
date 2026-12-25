@@ -10,6 +10,9 @@ import java.util.UUID;
 @Service
 public class UserService {
 
+    private static final int NAME_MAX = 80;
+    private static final int AVATAR_URL_MAX = 512;
+
     private final AppUserRepository users;
 
     public UserService(AppUserRepository users) {
@@ -26,8 +29,8 @@ public class UserService {
         }
         user.setGoogleSub(g.subject());
         user.setEmail(g.email());
-        user.setDisplayName(g.name());
-        user.setAvatarUrl(g.pictureUrl());
+        user.setDisplayName(g.name().substring(0, Math.min(g.name().length(), NAME_MAX)));
+        user.setAvatarUrl(g.pictureUrl() != null && g.pictureUrl().length() <= AVATAR_URL_MAX ? g.pictureUrl() : null);
         return users.save(user);
     }
 

@@ -20,6 +20,9 @@ spring:
 app:
   # The web app is served from this same address; Render provides the variable.
   cors-origins: ${CORS_ORIGINS:${RENDER_EXTERNAL_URL:http://localhost:8080}}
+  # Render's edge is Cloudflare, which sets this itself and discards any value a caller sends.
+  # On another host, name the header its proxy overwrites, or leave it empty if there is none.
+  client-ip-header: ${CLIENT_IP_HEADER:CF-Connecting-IP}
   jwt:
     secret: ${JWT_SECRET}
   dev-login-enabled: ${DEV_LOGIN_ENABLED:false}

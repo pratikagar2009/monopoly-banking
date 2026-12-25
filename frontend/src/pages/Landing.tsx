@@ -103,7 +103,7 @@ export function Landing() {
           </SpotlightCard>
           <SpotlightCard className="card" spotlightColor="#7fd0e8">
             <h2>Works on every board</h2>
-            <p className="muted">Set the starting cash and GO money per table. Cards and houses stay on the board where they belong.</p>
+            <p className="muted">Set the starting cash and GO money per table. Classic, Here & Now, Junior, or your own.</p>
           </SpotlightCard>
           <SpotlightCard className="card" spotlightColor="#c6b8e6">
             <h2>The vault is honest</h2>

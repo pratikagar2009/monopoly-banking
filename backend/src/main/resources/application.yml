@@ -17,10 +17,10 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
-    # A database created before the board catalog moved out of SQL still has that
-    # migration in its history with no file to match. V3 drops the tables it made,
-    # so a missing historical file is expected rather than a corruption.
-    ignore-migration-patterns: "*:missing"
+    # V4 replaced every earlier migration. A database built before it still lists them in its
+    # history with no file to match, which is expected. "future" lets an older build start
+    # against a newer database, so a bad release can be rolled back.
+    ignore-migration-patterns: "*:missing,*:future"
 
 app:
   # The money new tables start from. Copy the file, change the values, point this at it.

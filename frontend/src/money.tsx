@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from './api/client';
 import type { Denomination, MoneySet } from './api/types';
 
@@ -66,6 +66,12 @@ export function tokensFor(denominations: Denomination[], passGo: number): Token[
     .filter((d) => d.value > 0)
     .sort((a, b) => b.value - a.value)
     .map((d) => ({ ...d, face: d.value, unit, value: d.value * unit, coin: d.value < 10 }));
+}
+
+/** The notes for the table you are sitting at. */
+export function useTokens(passGo: number): Token[] {
+  const { denominations } = useMoney();
+  return useMemo(() => tokensFor(denominations, passGo), [denominations, passGo]);
 }
 
 /** Break an amount into the fewest notes and coins that make it. */

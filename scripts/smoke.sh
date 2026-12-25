@@ -61,5 +61,6 @@ token=$(login "$SITE" | sed -E 's/.*"token":"([^"]+)".*/\1/')
 via -f -X POST -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d '{"name":"Smoke table"}' "$BASE/api/games" | grep -q '"code"' || fail "could not start a table"
 via -f -H "Authorization: Bearer $token" "$BASE/api/games" | grep -q 'Smoke table' || fail "table was not saved"
 pass "table created and read back"
+python3 scripts/abuse_check.py "$BASE" || fail "abuse check"
 echo "memory: $(docker stats --no-stream --format '{{.MemUsage}}' "$RUN-app")"
 echo "All smoke checks passed."

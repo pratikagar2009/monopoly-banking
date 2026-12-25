@@ -15,7 +15,7 @@
   <artifactId>banking-service</artifactId>
   <version>1.0.0</version>
   <name>bankers-table-service</name>
-  <description>Monopoly India banking service</description>
+  <description>Banking for any Monopoly board</description>
 
   <properties>
     <java.version>21</java.version>

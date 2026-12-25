@@ -2,4 +2,4 @@ package com.bankerstable.web.dto;
 
 import jakarta.validation.constraints.NotBlank;
 
-public record JoinGameRequest(@NotBlank String code, String tokenEmoji) {}
+public record JoinGameRequest(@NotBlank(message = "Enter the room code.") String code, String tokenEmoji) {}

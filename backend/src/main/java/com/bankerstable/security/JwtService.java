@@ -41,6 +41,12 @@ public class JwtService {
                 .compact();
     }
 
+    /** Reads an "Authorization: Bearer ..." value. @return null when there is no valid token in it. */
+    public AuthPrincipal fromHeader(String header) {
+        boolean bearer = header != null && header.regionMatches(true, 0, "Bearer ", 0, 7);
+        return bearer ? parse(header.substring(7).trim()) : null;
+    }
+
     /** @return the principal, or null when the token is missing, malformed or expired. */
     public AuthPrincipal parse(String token) {
         if (token == null || token.isBlank()) {

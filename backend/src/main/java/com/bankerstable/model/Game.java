@@ -19,7 +19,7 @@ public class Game {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private GameStatus status = GameStatus.LOBBY;
+    private GameStatus status = GameStatus.ACTIVE;
 
     @Column(name = "bank_balance", nullable = false)
     private long bankBalance;

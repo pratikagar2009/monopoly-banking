@@ -1,3 +1,3 @@
 package com.bankerstable.model;
 
-public enum GameStatus { LOBBY, ACTIVE, ENDED }
+public enum GameStatus { ACTIVE, ENDED }
