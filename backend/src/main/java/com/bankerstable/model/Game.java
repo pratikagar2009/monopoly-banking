@@ -38,7 +38,7 @@ public class Game {
 
     /** What this table calls its money, copied from the money file when the game is created. */
     @Column(name = "currency_symbol", nullable = false)
-    private String currencySymbol = "M";
+    private String currencySymbol = "\u20B9";
 
     @Column(name = "banker_user_id", nullable = false)
     private UUID bankerUserId;

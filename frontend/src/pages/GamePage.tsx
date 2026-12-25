@@ -40,7 +40,7 @@ export function GamePage() {
         <AppBar />
         <main id="main" className="stop" role="alert">
           <span className="eyebrow">{needsSeat ? 'Not seated yet' : 'Can’t open that table'}</span>
-          <h1 style={{ fontSize: 38 }}>{needsSeat ? 'You need a seat first.' : 'That table didn’t open.'}</h1>
+          <h1>{needsSeat ? 'You need a seat first.' : 'That table didn’t open.'}</h1>
           <p className="muted">{game.error ?? 'The table could not be loaded.'}</p>
           <div className="col">
             {needsSeat && (
@@ -63,10 +63,10 @@ export function GamePage() {
                 {joining ? 'Joining…' : `Join table ${code?.toUpperCase()}`}
               </button>
             )}
-            <button className="btn ghost wide" type="button" onClick={() => game.refresh()}>
+            <button className="btn quiet wide" type="button" onClick={() => game.refresh()}>
               Try again
             </button>
-            <button className="btn ghost wide" type="button" onClick={() => navigate('/lobby')}>
+            <button className="btn quiet wide" type="button" onClick={() => navigate('/lobby')}>
               Back to your tables
             </button>
           </div>

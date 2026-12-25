@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <main className="stop" role="alert">
         <span className="eyebrow">{this.props.where ?? 'Something broke'}</span>
-        <h1 style={{ fontSize: 40 }}>The table tipped over.</h1>
+        <h1>The table tipped over.</h1>
         <p className="muted">
           Your money is safe — balances live on the server, not in this page. Try again, and if it keeps
           happening, go back to your tables and open the game fresh.
@@ -51,11 +51,11 @@ export class ErrorBoundary extends Component<Props, State> {
           <button className="btn" type="button" onClick={this.retry}>
             Try again
           </button>
-          <a className="btn ghost" href="/lobby" style={{ textDecoration: 'none' }}>
+          <a className="btn quiet" href="/lobby">
             Back to your tables
           </a>
         </div>
-        <button className="btn ghost sm" type="button" onClick={() => window.location.reload()}>
+        <button className="btn quiet sm" type="button" onClick={() => window.location.reload()}>
           Reload the app
         </button>
       </main>

@@ -11,9 +11,9 @@ import type { Denomination, MoneySet } from './api/types';
  */
 const FALLBACK: MoneySet = {
   id: 'fallback',
-  name: 'Monopoly Pay',
+  name: 'Khel Rupee',
   note: '',
-  symbol: 'M',
+  symbol: '₹',
   startingCash: 1500,
   passGo: 200,
   bankFloat: 15140,
@@ -47,14 +47,36 @@ export function useMoney(): MoneySet {
   return useContext(MoneyContext);
 }
 
-/** Break an amount into the fewest notes the box can actually pay it with. */
-export function toNotes(amount: number, denominations: Denomination[]): { note: Denomination; count: number }[] {
+/** A note or coin as one particular table uses it. */
+export interface Token extends Denomination {
+  /** The number printed on it: 500 on both a ₹500 note and a ₹5,00,000 one. */
+  face: number;
+  /** 1 on an ordinary board, 1000 on a board that plays in lakhs. */
+  unit: number;
+  coin: boolean;
+}
+
+/**
+ * The notes worth offering at this table. A Here & Now board pays 2,00,000 for passing GO,
+ * where a ₹500 note is small change, so there the same designs are issued in thousands.
+ */
+export function tokensFor(denominations: Denomination[], passGo: number): Token[] {
+  const unit = passGo >= 20_000 ? 1000 : 1;
+  return [...denominations]
+    .filter((d) => d.value > 0)
+    .sort((a, b) => b.value - a.value)
+    .map((d) => ({ ...d, face: d.value, unit, value: d.value * unit, coin: d.value < 10 }));
+}
+
+/** Break an amount into the fewest notes and coins that make it. */
+export function toNotes(amount: number, tokens: Token[]): { note: Token; count: number }[] {
+  // Thousand-unit tables can still owe an odd ₹250, so the ordinary set covers what is left.
+  const change = tokens.filter((t) => t.unit > 1).map((t) => ({ ...t, unit: 1, value: t.face }));
   let left = Math.max(0, Math.round(amount));
-  const out: { note: Denomination; count: number }[] = [];
-  for (const note of [...denominations].sort((a, b) => b.value - a.value)) {
-    if (note.value <= 0) continue;
+  const out: { note: Token; count: number }[] = [];
+  for (const note of [...tokens, ...change].sort((a, b) => b.value - a.value)) {
     const count = Math.floor(left / note.value);
-    if (count > 0) {
+    if (count > 0 && !out.some((o) => o.note.value === note.value)) {
       out.push({ note, count });
       left -= count * note.value;
     }

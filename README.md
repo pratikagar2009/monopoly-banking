@@ -195,8 +195,9 @@ own:
 | Here & Now | 2,000,000 | 20,580,000 | 200,000 |
 | Junior | 31 | 300 | 2 |
 
-Everything is editable underneath, including the symbol — type `₹`, `$` or anything else and every
-amount on every screen uses it. Quick-pay amounts follow the GO payout automatically, so a board
+Everything is editable underneath, including the symbol — type `$`, `M` or anything else and every
+amount on every screen uses it. With `₹`, amounts group in lakhs and crores (₹20,00,000), and a
+board whose GO pays 20,000 or more gets its notes in thousands and lakhs. Quick-pay amounts follow the GO payout automatically, so a board
 in millions gets sensible buttons without any configuration.
 
 The server-wide defaults for a brand-new table come from one file:
@@ -207,10 +208,10 @@ backend/src/main/resources/money/standard.json
 
 ```jsonc
 {
-  "symbol": "M",            // what every amount is prefixed with
+  "symbol": "₹",            // what every amount is prefixed with
   "startingCash": 1500,     // dealt to each player when they sit down
   "passGo": 200,
-  "denominations": [ { "value": 500, "count": 20, "paper": "#E5B44F", "ink": "#2B1D00", "short": "500" } ]
+  "denominations": [ { "value": 500, "count": 16, "paper": "#B9BDB2", "ink": "#38443F", "short": "500" } ]
 }
 ```
 
@@ -228,21 +229,27 @@ next new table starts with.
 
 ## 6. How it looks, and who can use it
 
-Jet black, hot pink and electric yellow, in one deliberate theme rather than a light/dark pair —
-it is used in a dim room with a board on the table. Money arriving is yellow, money leaving is
-pink, and both always print a sign, so colour never carries meaning on its own.
+A quiet near-black interface in the style of [React Bits](https://reactbits.dev), where the rupee
+notes are the only strong colour. Six of its components (`Aurora`, `ClickSpark`, `Counter`,
+`GlareHover`, `ShinyText`, `SpotlightCard`) live unmodified in `frontend/src/reactbits/` with their
+license: free to use inside an app, not to resell or repackage.
 
-Every pairing clears WCAG 2.1 AA: body text 18.2:1 on the page ground, hot pink 5.4:1, electric
-yellow 16.9:1, and button text 5.6:1 on pink. The rest of the accessibility work:
+**The money.** Balances are shown as notes and coins, the way the e₹ (Digital Rupee) apps do it.
+To pay, swipe notes up or tap them, or switch to the keypad. The server still stores one number per
+player; the notes are a view of it, so nobody ever needs change.
 
-- A skip link, real landmarks, and one `h1` per screen.
-- Every control is a real `<button>` reachable by keyboard — there is no drag-and-drop anywhere
-  any more, which removed the one interaction that could not be done from a keyboard.
-- A 3px electric-yellow focus ring on everything focusable; 44px minimum tap targets.
-- Dialogs are labelled, trap Tab, close on Escape and return focus to whatever opened them.
+The artwork (`frontend/src/components/BankNote.tsx`, `motifs.tsx`) follows the colours, monuments
+and layout of current Indian notes. It is deliberately not a copy: no portrait, no state emblem, no
+RBI name or signature, and "FOR PLAY ONLY" on every note. Reproducing real currency too closely is
+an offence in India, so please keep it that way.
+
+**Accessibility.** `python3 scripts/contrast.py` checks the palette against WCAG 2.1 AA.
+
+- Swiping is optional: every note is a real button that works by tap or keyboard.
+- Skip link, landmarks, one `h1` per screen, 3px focus ring.
+- Dialogs trap Tab, close on Escape and return focus to whatever opened them.
 - Balances and the latest ledger entry are announced through polite live regions.
-- Icon-only buttons carry text labels; the ledger's Undo buttons name the row they undo.
-- Timestamps read as a full date to a screen reader and stay short on screen.
+- Money in and out always prints a sign, so colour never carries meaning alone.
 - `prefers-reduced-motion` and Windows high-contrast mode are both respected.
 
 ---

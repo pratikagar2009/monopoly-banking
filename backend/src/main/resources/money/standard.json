@@ -1,58 +1,72 @@
 {
   "id": "standard",
-  "name": "Monopoly Pay",
-  "note": "The standard note set, as printed in the box. Nothing here is tied to a board: the symbol, the starting cash and the GO amount are only the defaults a new table opens with, and the banker can change all three.",
-  "symbol": "M",
+  "name": "Khel Rupee",
+  "note": "Play money in Indian denominations: notes from 500 down to 10, coins for 5, 2 and 1. The counts add up to the classic 15,140 float. The symbol, starting cash and GO amount are only the defaults a new table opens with, and the banker can change all three.",
+  "symbol": "₹",
   "startingCash": 1500,
   "passGo": 200,
   "denominations": [
     {
       "value": 500,
-      "count": 20,
-      "paper": "#E5B44F",
-      "ink": "#2B1D00",
+      "count": 16,
+      "paper": "#B9BDB2",
+      "ink": "#38443F",
       "short": "500"
+    },
+    {
+      "value": 200,
+      "count": 15,
+      "paper": "#F6BC45",
+      "ink": "#6E3604",
+      "short": "200"
     },
     {
       "value": 100,
       "count": 20,
-      "paper": "#F2E7C9",
-      "ink": "#2B2412",
+      "paper": "#C6B8E6",
+      "ink": "#43347A",
       "short": "100"
     },
     {
       "value": 50,
-      "count": 30,
-      "paper": "#C4ABDF",
-      "ink": "#1F1030",
+      "count": 20,
+      "paper": "#7FD0E8",
+      "ink": "#0A4F6B",
       "short": "50"
     },
     {
       "value": 20,
-      "count": 50,
-      "paper": "#C9E3C9",
-      "ink": "#0F2914",
+      "count": 30,
+      "paper": "#D5DB72",
+      "ink": "#4B5511",
       "short": "20"
     },
     {
       "value": 10,
-      "count": 40,
-      "paper": "#9AC7D6",
-      "ink": "#06222B",
+      "count": 30,
+      "paper": "#D3A883",
+      "ink": "#5B3219",
       "short": "10"
     },
     {
       "value": 5,
-      "count": 40,
-      "paper": "#F7CBB0",
-      "ink": "#2E1408",
+      "count": 30,
+      "paper": "#D9B45B",
+      "ink": "#4A3506",
       "short": "5"
+    },
+    {
+      "value": 2,
+      "count": 25,
+      "paper": "#C3C8CC",
+      "ink": "#33393E",
+      "short": "2"
     },
     {
       "value": 1,
       "count": 40,
-      "paper": "#FFFFFF",
-      "ink": "#141414",
+      "paper": "#D5D9DC",
+      "ink": "#33393E",
       "short": "1"
     }
   ]

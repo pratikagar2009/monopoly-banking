@@ -1,21 +1,31 @@
 import type { Player, Txn } from './api/types';
 
-let currencySymbol = 'M';
+let currencySymbol = '₹';
 
-/** Set from the table you are sitting at, so one server can bank in M, ₹, $ or anything else. */
+/** Set from the table you are sitting at, so one server can bank in ₹, M, $ or anything else. */
 export function setCurrency(symbol: string) {
-  currencySymbol = symbol && symbol.trim() ? symbol.trim() : 'M';
+  currencySymbol = symbol && symbol.trim() ? symbol.trim() : '₹';
 }
 
 export function currency(): string {
   return currencySymbol;
 }
 
-/** Money the way the printed notes write it: M 1,150. */
-export function money(amount: number): string {
-  const safe = Number.isFinite(amount) ? amount : 0;
-  const sign = safe < 0 ? '-' : '';
-  return `${sign}${currencySymbol} ${Math.abs(Math.round(safe)).toLocaleString('en-US')}`;
+/** Rupees group as lakh and crore (15,00,000); every other currency groups in thousands. */
+export function localeFor(symbol: string = currencySymbol): string {
+  return symbol === '₹' ? 'en-IN' : 'en-US';
+}
+
+/** What goes in front of the digits. "₹" and "$" sit tight against them; letters get a space. */
+export function symbolPrefix(symbol: string = currencySymbol): string {
+  return /[\p{L}\d.]$/u.test(symbol) ? `${symbol}\u00a0` : symbol;
+}
+
+/** ₹1,500, or ₹20,00,000 on a board that plays in lakhs. */
+export function money(amount: number, symbol: string = currencySymbol): string {
+  const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
+  const sign = safe < 0 ? '−' : '';
+  return `${sign}${symbolPrefix(symbol)}${Math.abs(safe).toLocaleString(localeFor(symbol))}`;
 }
 
 export function timeOfDay(iso: string): string {

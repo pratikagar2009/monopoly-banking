@@ -73,7 +73,7 @@ export function QrScanner({ onResult, onClose }: { onResult: (text: string) => v
           {error}
         </div>
       )}
-      <button className="btn ghost wide" type="button" onClick={onClose}>
+      <button className="btn quiet wide" type="button" onClick={onClose}>
         Stop scanning
       </button>
     </div>

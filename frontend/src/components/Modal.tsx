@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { Icon } from './Icons';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -64,11 +65,9 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         aria-labelledby={titleId}
       >
         <div className="card-hd">
-          <h2 id={titleId} style={{ fontSize: 22 }}>
-            {title}
-          </h2>
-          <button className="btn ghost sm" type="button" onClick={onClose} aria-label={`Close ${title}`}>
-            <span aria-hidden="true">✕</span>
+          <h2 id={titleId}>{title}</h2>
+          <button className="btn quiet icon" type="button" onClick={onClose} aria-label={`Close ${title}`}>
+            <Icon name="close" />
           </button>
         </div>
         <div className="card-bd">{children}</div>
